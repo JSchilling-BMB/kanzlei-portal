@@ -1,0 +1,60 @@
+{
+  "_hinweis": "Alle Programme liegen fest in 'ablage'/<repo>. Fehlt eins, holt das Portal es von GitHub. {ordner} = Programmordner.",
+  "github_konto": "JSchilling-BMB",
+  "ablage": "~/Documents/Kanzlei-Programme",
+  "programme": [
+    {
+      "id": "pspdatev",
+      "name": "PSP → DATEV",
+      "untertitel": "Zahlungsdaten zu Buchungsstapeln",
+      "beschreibung": "Shopify-, PayPal- und weitere PSP-Daten als DATEV-Buchungsstapel (EXTF).",
+      "symbol": "pfeile",
+      "farben": ["#5e5ce6", "#8e8cf7"],
+      "repo": "kanzlei-psp-datev",
+      "port": 8141,
+      "url": "http://localhost:8141/",
+      "installiert_wenn": ".venv/Scripts/python.exe",
+      "installieren": ["installieren.cmd"],
+      "starten": ["starten.cmd"],
+      "fenster": true,
+      "oeffnet_selbst": true
+    },
+    {
+      "id": "lernhelfer",
+      "name": "Lernhelfer",
+      "untertitel": "Lerndatei Bank aus echten Buchungen",
+      "beschreibung": "Kontoauszug und Primanota hineinziehen, Regeln für die DATEV-Lerndatei Bank bekommen.",
+      "symbol": "lampe",
+      "farben": ["#ff9f0a", "#ffc94d"],
+      "repo": "datev-lernhelfer",
+      "port": 8765,
+      "url": "http://127.0.0.1:8765/",
+      "starten": ["pyw", "-3.12", "start.pyw"],
+      "fenster": false,
+      "oeffnet_selbst": true
+    },
+    {
+      "id": "waechter",
+      "name": "Wächter",
+      "untertitel": "Datenschutz für Langdock",
+      "beschreibung": "Pseudonymisiert alles, was an Langdock geht. Läuft im Hintergrund und startet mit Windows.",
+      "symbol": "schild",
+      "farben": ["#34c759", "#6fdc8c"],
+      "repo": "docai-schleuse",
+      "port": 18770,
+      "hintergrund": true,
+      "url": "https://app.langdock.com/",
+      "url_text": "Langdock öffnen",
+      "eingerichtet_wenn": "%LOCALAPPDATA%/DocAI/Schleuse/App/scripts/schleuse_starter.py",
+      "starten_eingerichtet": ["%LOCALAPPDATA%/DocAI/Runtime/Portable_0_6_1_LocalAI_Single/python/pythonw.exe", "%LOCALAPPDATA%/DocAI/Schleuse/App/scripts/schleuse_starter.py", "--wache"],
+      "erweiterung": {
+        "name": "Wächter",
+        "id": "eifjcinldcheagclbkadmblmcpclokhf",
+        "ordner": "%LOCALAPPDATA%/DocAI/Schleuse/Erweiterung"
+      },
+      "starten": ["start.cmd"],
+      "fenster": true,
+      "oeffnet_selbst": false
+    }
+  ]
+}
