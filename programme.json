@@ -2,6 +2,10 @@
   "_hinweis": "Alle Programme liegen fest in 'ablage'/<repo>. Fehlt eins, holt das Portal es von GitHub. {ordner} = Programmordner.",
   "github_konto": "JSchilling-BMB",
   "ablage": "~/Documents/Kanzlei-Programme",
+  "zugang": {
+    "_hinweis": "Hierhin gehen Zugangsanfragen der Mitarbeiter (mailto). Leer = Mail ohne Empfänger.",
+    "email": "digitalisierung@bmb-steuerberater.de"
+  },
   "programme": [
     {
       "id": "pspdatev",

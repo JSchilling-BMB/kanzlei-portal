@@ -50,7 +50,8 @@ def pfad(text: str) -> Path:
 
 
 def katalog() -> dict:
-    return json.loads(KATALOG.read_text(encoding="utf-8"))
+    # utf-8-sig: verträgt auch Dateien, die der Windows-Editor mit BOM speichert.
+    return json.loads(KATALOG.read_text(encoding="utf-8-sig"))
 
 
 def ablage(kat: dict) -> Path:
@@ -74,6 +75,48 @@ def port_offen(port: int) -> bool:
             return True
     except OSError:
         return False
+
+
+# ---------------------------------------------------------------- Zugang zu GitHub
+
+# Ohne Rückfrage prüfen: kein Anmeldefenster, keine Eingabeaufforderung.
+STILL = {"GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never", "GIT_ASKPASS": "", "SSH_ASKPASS": ""}
+_ZUGANG: dict[str, str] = {}
+_ZUGANG_SPERRE = threading.Lock()
+
+
+def zugang_pruefen(url: str) -> str:
+    """ok | kein_zugang | offline | kein_git"""
+    env = {**os.environ, **STILL}
+    env.pop("NoDefaultCurrentDirectoryInExePath", None)
+    try:
+        r = subprocess.run(["git", "ls-remote", "--heads", url], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=25, env=env,
+                           stdin=subprocess.DEVNULL, creationflags=OHNE_FENSTER)
+    except FileNotFoundError:
+        return "kein_git"
+    except subprocess.TimeoutExpired:
+        return "offline"
+    if r.returncode == 0:
+        return "ok"
+    text = r.stderr.lower()
+    if "could not resolve host" in text or "failed to connect" in text or "timed out" in text:
+        return "offline"
+    return "kein_zugang"
+
+
+def zugang_alle_pruefen() -> None:
+    kat = katalog()
+    for prog in kat["programme"]:
+        if ordner_von(prog, kat):
+            continue  # schon hinterlegt, Zugang spielt erst beim Aktualisieren eine Rolle
+        ergebnis = zugang_pruefen(github(kat, prog["repo"])["klonen"])
+        with _ZUGANG_SPERRE:
+            _ZUGANG[prog["repo"]] = ergebnis
+
+
+def zugang_im_hintergrund() -> None:
+    threading.Thread(target=zugang_alle_pruefen, daemon=True).start()
 
 
 # ---------------------------------------------------------------- Stand (letzter Commit)
@@ -205,10 +248,20 @@ def uebersicht() -> dict:
             "hintergrund": bool(prog.get("hintergrund")),
             "oeffnet_selbst": bool(prog.get("oeffnet_selbst")),
             "stand": stand(ordner) if ordner else None,
+            "zugang": None if ordner else _ZUGANG.get(prog["repo"], "pruefe"),
             "erweiterung": erweiterung_status(prog["erweiterung"]) if prog.get("erweiterung") else None,
             **github(kat, prog["repo"]),
         })
-    return {"programme": programme, "ablage": str(ablage(kat))}
+    zugang = kat.get("zugang", {})
+    return {
+        "programme": programme,
+        "ablage": str(ablage(kat)),
+        "konto": kat.get("github_konto", ""),
+        "zugang_email": zugang.get("email", ""),
+        # Für die Zugangsanfrage: damit klar ist, von welchem Rechner sie kommt.
+        "rechner": os.environ.get("COMPUTERNAME", ""),
+        "windows_benutzer": os.environ.get("USERNAME", ""),
+    }
 
 
 # ---------------------------------------------------------------- Aktionen
@@ -266,6 +319,13 @@ def aktion(daten: dict) -> dict:
         ablage(kat).mkdir(parents=True, exist_ok=True)
         os.startfile(ablage(kat))
         return {"ok": True}
+    if was == "zugang_pruefen":
+        zugang_alle_pruefen()
+        offen = [p["name"] for p in kat["programme"]
+                 if not ordner_von(p, kat) and _ZUGANG.get(p["repo"]) != "ok"]
+        if not offen:
+            return {"ok": True, "meldung": "Zugang ist da. Die Programme lassen sich jetzt laden."}
+        return {"ok": True, "meldung": "Noch kein Zugang zu: " + ", ".join(offen)}
     prog = programm(daten.get("id", ""))
     ordner = ordner_von(prog, kat)
 
@@ -405,6 +465,7 @@ def main() -> None:
     except OSError:
         protokoll(f"Port {PORT} ist von einem anderen Programm belegt.")
         sys.exit(1)
+    zugang_im_hintergrund()
     if "--ohne-browser" not in sys.argv:
         threading.Timer(0.4, webbrowser.open, args=[adresse]).start()
     protokoll("Portal gestartet")

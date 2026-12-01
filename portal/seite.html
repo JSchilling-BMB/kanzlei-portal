@@ -171,6 +171,26 @@
   .b-fuss { padding: 18px 30px 28px; }
   .b-fuss .knopf { width: 100%; padding: 11px; font-size: 15px; border-radius: 12px; }
 
+  /* Zugang anfragen */
+  .feld { display: block; margin: 0 30px 12px; }
+  #z-formular { padding-top: 18px; }
+  .feld span { display: block; font-size: 12px; font-weight: 600; color: var(--leise); margin: 0 0 5px 2px; }
+  .feld input { width: 100%; font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 10px; border: none; color: var(--text);
+                background: var(--trenner); outline: none; transition: box-shadow .2s; }
+  .feld input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--blau) 40%, transparent); }
+  .feld small { display: block; font-size: 12px; color: var(--sehr-leise); margin: 5px 2px 0; }
+  .feld small a { color: var(--blau); text-decoration: none; }
+  .auswahl { margin: 4px 30px 4px; border-radius: 12px; background: var(--trenner); padding: 2px 12px; }
+  .auswahl label { display: flex; align-items: center; gap: 10px; padding: 9px 0; font-size: 14px; cursor: pointer; }
+  .auswahl label + label { border-top: .5px solid var(--trenner); }
+  .auswahl input { width: 18px; height: 18px; accent-color: var(--blau); margin: 0; }
+  .auswahl .symbol { width: 24px; height: 24px; filter: none; }
+  .auswahl .symbol svg { filter: none; }
+  .auswahl .wo { margin-left: auto; font-size: 12px; color: var(--sehr-leise); }
+  .b-fuss.zwei { display: flex; flex-direction: column; gap: 8px; }
+  .knopf.leer { background: none; }
+  .fertig-hinweis { margin: 4px 30px 0; font-size: 13px; color: var(--leise); text-align: center; }
+
   footer { text-align: center; margin-top: 56px; font-size: 12px; color: var(--sehr-leise); }
 
   @media (max-width: 720px) {
@@ -199,10 +219,13 @@
   <symbol id="i-neu" viewBox="0 0 24 24"><path d="M19.5 11.5a7.5 7.5 0 10-2.2 5.3M19.5 5.5v6h-6"/></symbol>
   <symbol id="i-extern" viewBox="0 0 24 24"><path d="M14 4.5h5.5V10M19.5 4.5L11 13M18 14v4.5a1 1 0 01-1 1H5.5a1 1 0 01-1-1V7a1 1 0 011-1H10"/></symbol>
   <symbol id="i-laden" viewBox="0 0 24 24"><path d="M12 4.5v10.5M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></symbol>
+  <symbol id="i-schluessel" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M16.5 6.5l2.5 2.5M14.5 8.5l2 2"/></symbol>
+  <symbol id="g-schloss" viewBox="0 0 24 24"><rect fill="#fff" x="5" y="10.5" width="14" height="10.5" rx="2.6"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" d="M8.3 10.5V8a3.7 3.7 0 017.4 0v2.5"/><circle fill="currentColor" cx="12" cy="15.2" r="1.5"/><path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M12 15.8v2"/></symbol>
   <symbol id="i-werkzeug" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 005.4-5.4l-2.5 2.5-2.5-2.5z"/></symbol>
 </svg>
 
 <div class="ecke">
+  <button id="zugang-oeffnen" title="Zugang zu den Programmen anfragen"><svg><use href="#i-schluessel"/></svg></button>
   <button id="ablage-oeffnen" title="Programmordner öffnen"><svg><use href="#i-ordner"/></svg></button>
   <button id="beenden" title="Portal beenden – die Programme laufen weiter"><svg><use href="#i-aus"/></svg></button>
 </div>
@@ -222,6 +245,27 @@
 
   <footer id="fuss"></footer>
 </main>
+
+<dialog id="zugang">
+  <div class="b-kopf"><div class="symbol" style="--c1:#636366;--c2:#a1a1a6;--c3:#3a3a3c"><div class="flaeche"></div><svg><use href="#g-schloss"/></svg></div>
+    <h2>Zugang anfragen</h2><p>Die Programme liegen in einem geschützten Bereich auf GitHub. Für den Zugang brauchst du ein kostenloses GitHub-Konto.</p></div>
+  <div id="z-formular">
+    <label class="feld"><span>Dein Name</span><input id="z-name" autocomplete="name" placeholder="Vor- und Nachname"></label>
+    <label class="feld"><span>GitHub-Benutzername</span><input id="z-github" autocomplete="username" placeholder="z. B. max-muster" spellcheck="false">
+      <small>Noch kein Konto? <a href="https://github.com/signup" target="_blank" rel="noopener">Hier kostenlos anlegen</a>, am besten mit der Kanzlei-E-Mail.</small></label>
+    <div class="auswahl" id="z-auswahl"></div>
+    <div class="b-fuss zwei"><button class="knopf voll" id="z-senden">E-Mail vorbereiten</button><button class="knopf leer" id="z-abbrechen">Abbrechen</button></div>
+  </div>
+  <div id="z-danach" hidden>
+    <p class="fertig-hinweis" id="z-danach-text"></p>
+    <ol>
+      <li><span>Die E-Mail in deinem Mailprogramm <b>absenden</b>.</span></li>
+      <li><span>Du bekommst von GitHub eine <b>Einladung</b> per Mail. Dort auf <b>Accept invitation</b> klicken.</span></li>
+      <li><span>Hier auf <b>Zugang prüfen</b> klicken. Danach lassen sich die Programme mit einem Klick laden.</span></li>
+    </ol>
+    <div class="b-fuss zwei"><button class="knopf voll" id="z-pruefen">Zugang prüfen</button><button class="knopf leer" id="z-schliessen">Später</button></div>
+  </div>
+</dialog>
 
 <div class="menue" id="menue"></div>
 <div id="insel"><span class="i-punkt"></span><span id="insel-text"></span></div>
@@ -287,12 +331,20 @@ function app(p) {
     zustand = { an: "Geschützt", gelb: "Bitte prüfen", rot: "Nicht geschützt" }[s.gesamt];
     zk = { an: "gruen", gelb: "gelb", rot: "rot" }[s.gesamt];
     if (s.gesamt !== "an") abz = `<span class="abzeichen gelb"><svg viewBox="0 0 24 24"><path d="M12 7v6M12 17h.01"/></svg></span>`;
-  } else if (!p.hinterlegt) { zustand = "Laden"; klasse = "fehlt"; abz = `<span class="abzeichen"><svg viewBox="0 0 24 24"><path d="M12 6v10M7.5 11.5L12 16l4.5-4.5"/></svg></span>`; }
+  } else if (!p.hinterlegt) {
+    klasse = "fehlt";
+    if (p.zugang === "kein_zugang") { zustand = "Kein Zugang"; zk = "gelb";
+      abz = `<span class="abzeichen gelb"><svg viewBox="0 0 24 24"><rect x="7" y="11" width="10" height="8" rx="2" fill="#fff" stroke="none"/><path d="M9.5 11V9a2.5 2.5 0 015 0v2"/></svg></span>`; }
+    else if (p.zugang === "kein_git") { zustand = "git fehlt"; zk = "gelb"; }
+    else if (p.zugang === "offline") { zustand = "Keine Verbindung"; }
+    else if (p.zugang === "pruefe") { zustand = "Wird geprüft …"; }
+    else { zustand = "Laden"; abz = `<span class="abzeichen"><svg viewBox="0 0 24 24"><path d="M12 6v10M7.5 11.5L12 16l4.5-4.5"/></svg></span>`; }
+  }
   else if (!p.installiert) { zustand = "Installieren"; zk = "gelb"; abz = `<span class="abzeichen gelb"><svg viewBox="0 0 24 24"><path d="M12 6v10M7.5 11.5L12 16l4.5-4.5"/></svg></span>`; }
   else if (startend.has(p.id)) { zustand = "Wird geöffnet …"; }
   else if (p.laeuft) { zustand = "Geöffnet"; zk = "gruen"; }
   if (startend.has(p.id)) klasse += " startet";
-  if (p.laeuft && !p.hintergrund) klasse += " an";
+  if (p.laeuft && !p.hintergrund && p.hinterlegt) klasse += " an";
   return `<button class="app ${klasse}" data-app="${p.id}" title="${esc(p.untertitel)}">
     <span class="huelle">${symbol(p)}${abz}</span>
     <span class="laeuft"></span>
@@ -415,7 +467,13 @@ async function appKlick(p) {
     if (p.url) window.open(p.url, "_blank");
     return;
   }
-  if (!p.hinterlegt) return aktionAusfuehren("holen", p);
+  if (!p.hinterlegt) {
+    if (p.zugang === "kein_zugang") return zugangOeffnen([p.id]);
+    if (p.zugang === "kein_git") { insel("Zum Laden wird git gebraucht. Die Downloadseite öffnet sich."); window.open("https://git-scm.com/download/win", "_blank"); return; }
+    if (p.zugang === "offline") { insel("Keine Verbindung zu GitHub. Bitte Internet prüfen.", "fehler"); return; }
+    if (p.zugang === "pruefe") { insel("Zugang wird noch geprüft …"); return; }
+    return aktionAusfuehren("holen", p);
+  }
   if (!p.installiert) return aktionAusfuehren("installieren", p);
   if (p.laeuft) { window.open(p.url, "_blank"); return; }
   return starten(p);
@@ -476,14 +534,74 @@ document.addEventListener("contextmenu", (e) => {
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") menueZu(); });
 window.addEventListener("resize", menueZu);
 
-$("#ablage-oeffnen").onclick = () => post("/api/aktion", { aktion: "ordner_ablage" });
+/* ---------- Zugang anfragen ---------- */
+const merken = { lesen(k) { try { return localStorage.getItem(k) || ""; } catch { return ""; } },
+                 schreiben(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+
+function zugangOeffnen(vorauswahl) {
+  const fehlend = stand.programme.filter((p) => !p.hinterlegt && p.zugang !== "ok").map((p) => p.id);
+  const gewaehlt = new Set(vorauswahl?.length ? vorauswahl : fehlend.length ? fehlend : stand.programme.map((p) => p.id));
+  $("#z-auswahl").innerHTML = stand.programme.map((p) => `<label>
+      <input type="checkbox" value="${p.id}" ${gewaehlt.has(p.id) ? "checked" : ""}>${symbol(p)}${esc(p.name)}
+      <span class="wo">${p.hinterlegt ? "schon da" : p.zugang === "kein_zugang" ? "kein Zugang" : ""}</span></label>`).join("");
+  $("#z-name").value = merken.lesen("portal-name");
+  $("#z-github").value = merken.lesen("portal-github");
+  $("#z-formular").hidden = false; $("#z-danach").hidden = true;
+  $("#zugang").showModal();
+  setTimeout(() => ($("#z-name").value ? $("#z-github") : $("#z-name")).focus(), 50);
+}
+
+$("#z-senden").onclick = () => {
+  const name = $("#z-name").value.trim();
+  const gh = $("#z-github").value.trim().replace(/^@/, "").replace(/^https?:\/\/github\.com\//i, "").replace(/\/.*$/, "");
+  if (!name) { $("#z-name").focus(); insel("Bitte deinen Namen eintragen.", "fehler"); return; }
+  if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(gh)) { $("#z-github").focus(); insel("Bitte einen gültigen GitHub-Benutzernamen eintragen (nur Buchstaben, Ziffern, Bindestrich).", "fehler"); return; }
+  const ids = [...$("#z-auswahl").querySelectorAll("input:checked")].map((i) => i.value);
+  if (!ids.length) { insel("Bitte mindestens ein Programm auswählen.", "fehler"); return; }
+  merken.schreiben("portal-name", name); merken.schreiben("portal-github", gh);
+
+  const gewaehlt = stand.programme.filter((p) => ids.includes(p.id));
+  const repos = [...new Set([...gewaehlt.map((p) => p.repo), "kanzlei-portal"])];
+  const zeilen = [
+    "Hallo,", "",
+    "ich bitte um Zugang zu folgenden Kanzleiprogrammen:", "",
+    ...gewaehlt.map((p) => `  • ${p.name}`), "",
+    `Name: ${name}`,
+    `GitHub-Benutzer: ${gh}  (https://github.com/${gh})`,
+    `Rechner: ${stand.rechner || "?"} / Windows-Benutzer: ${stand.windows_benutzer || "?"}`, "",
+    "Vielen Dank!", name, "",
+    "――――――――――――――――――――",
+    "Für die Freigabe (Repo → Settings → Collaborators → Add people → " + gh + "):",
+    ...repos.map((r) => `  ${r}: https://github.com/${stand.konto}/${r}/settings/access`),
+  ];
+  const betreff = `Zugang Kanzleiprogramme: ${name} (${gh})`;
+  location.href = `mailto:${encodeURIComponent(stand.zugang_email || "")}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(zeilen.join("\r\n"))}`;
+  $("#z-danach-text").textContent = stand.zugang_email
+    ? `Dein Mailprogramm hat eine fertige E-Mail an ${stand.zugang_email} geöffnet.`
+    : "Dein Mailprogramm hat eine fertige E-Mail geöffnet. Bitte noch den Empfänger eintragen.";
+  $("#z-formular").hidden = true; $("#z-danach").hidden = false;
+};
+$("#z-abbrechen").onclick = $("#z-schliessen").onclick = () => $("#zugang").close();
+$("#z-pruefen").onclick = async (e) => {
+  e.target.disabled = true; insel("Zugang wird geprüft …", "arbeit");
+  try {
+    const r = await post("/api/aktion", { aktion: "zugang_pruefen" });
+    await laden();
+    const fertig = r.meldung?.startsWith("Zugang ist da");
+    insel(r.meldung || "Geprüft.", fertig ? "ok" : "fehler");
+    if (fertig) $("#zugang").close();
+  } finally { e.target.disabled = false; }
+};
+$("#zugang-oeffnen").onclick = () => stand && zugangOeffnen();
+
+$("#ablage-oeffnen").onclick =() => post("/api/aktion", { aktion: "ordner_ablage" });
 $("#beenden").onclick = async () => {
   await post("/api/beenden", {});
   document.body.innerHTML = '<main><header class="kopf"><div class="datum">Portal beendet</div><h1>Bis später.</h1><p style="color:var(--leise);margin-top:12px">Die Programme laufen weiter.</p></header></main>';
 };
 
-laden();
-setInterval(() => { if (!document.hidden && !$("#blatt").open && !$("#menue").classList.contains("offen")) laden(); }, 4000);
+laden().then(() => { if (location.hash === "#zugang" && stand) zugangOeffnen(); });
+setInterval(() => { if (!document.hidden && !$("#blatt").open && !$("#zugang").open &&!$("#menue").classList.contains("offen")) laden(); }, 4000);
 </script>
 </body>
 </html>
