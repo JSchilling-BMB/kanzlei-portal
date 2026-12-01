@@ -3,6 +3,16 @@
 Eine Startseite für alle Kanzleiprogramme. Lokale Web-App: Der Server lauscht nur auf `127.0.0.1:8100`,
 bedient wird im Browser. Nur Python-Standardbibliothek, nichts zu installieren.
 
+## Neuer Mitarbeiter
+
+1. Einmalig installieren: [Python 3.12](https://www.python.org/downloads/) (Haken bei „py launcher“) und
+   [Git für Windows](https://git-scm.com/download/win), jeweils mit den Standardeinstellungen.
+2. Portal holen: [ZIP herunterladen](https://github.com/JSchilling-BMB/kanzlei-portal/archive/refs/heads/main.zip),
+   entpacken, z. B. nach `Dokumente\Kanzlei-Portal`.
+3. Doppelklick auf `start.pyw`. Die Seite öffnet sich im Browser.
+4. Programme mit Schloss: daraufklicken → „Zugang anfragen“ → Mail abschicken. Nach der Einladung von GitHub
+   diese annehmen, im Portal „Zugang prüfen“, dann das Programm laden.
+
 ## Start
 
 Doppelklick auf **Kanzlei-Portal** auf dem Desktop (oder `start.pyw`). Ein zweiter Doppelklick öffnet nur die
